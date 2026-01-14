@@ -1,0 +1,13 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'patient/style.css' %}">
+
+
+
+
+<h1>{% if form.instance.id %}Edit{% else %}Add{% endif %} Patient</h1>
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+</form>
+<a href="{% url 'patient:patient_list' %}">Back</a>

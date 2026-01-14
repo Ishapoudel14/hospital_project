@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Doctor Profile</title>
+<style>
+body { font-family: 'Roboto', sans-serif; background: #f4f6f8; padding: 20px; }
+.profile-container { max-width: 600px; margin: auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.profile-container h2 { text-align: center; margin-bottom: 20px; }
+.profile-photo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 20px; }
+label { display: block; margin-top: 10px; }
+input[type="text"], input[type="file"] { width: 100%; padding: 10px; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
+button { margin-top: 20px; width: 100%; padding: 10px; background: #3498db; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+button:hover { background: #2980b9; }
+</style>
+</head>
+<body>
+<div class="profile-container">
+
+<h2>Doctor Profile</h2>
+
+<!-- Display the profile photo -->
+{% if doctor.profile_photo %}
+<img src="{{ doctor.profile_photo.url }}" alt="Profile Photo" class="profile-photo">
+{% else %}
+<img src="{% static 'doctor/images/default-avatar.png' %}" alt="Profile Photo" class="profile-photo">
+{% endif %}
+
+<!-- Form for editing profile -->
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- Username (read-only) -->
+    <label>Username</label>
+    <input type="text" value="{{ doctor.user.username }}" disabled>
+
+    <!-- Editable Phone field -->
+    <label>Phone</label>
+    {{ form.phone }}
+
+    <!-- Editable Specialization field -->
+    <label>Specialization</label>
+    {{ form.specialization }}
+
+    <!-- Update Profile Photo -->
+    <label>Update Profile Photo</label>
+    {{ form.profile_photo }}
+
+    <button type="submit">Update Profile</button>
+</form>
+</div>
+</body>
+</html>

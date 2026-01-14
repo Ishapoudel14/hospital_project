@@ -1,0 +1,11 @@
+<h2>Inbox</h2>
+<ul>
+    {% for msg in inbox %}
+    <li>
+        <strong>{{ msg.sender.username }}:</strong> {{ msg.content }}
+        <small>{{ msg.timestamp }}</small>
+    </li>
+    {% empty %}
+    <li>No messages yet.</li>
+    {% endfor %}
+</ul>

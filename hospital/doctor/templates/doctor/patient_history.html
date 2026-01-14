@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Record</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Roboto', sans-serif; margin: 0; background:#f4f6f8; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px; background: #2c3e50; color: #fff;
+      position: fixed; height: 100vh; padding-top: 20px; left: 0; top: 0;
+    }
+    .sidebar h2 { text-align: center; margin-bottom: 30px; }
+    .sidebar ul { list-style: none; padding-left: 0; }
+    .sidebar ul li { margin: 15px 0; }
+    .sidebar ul li a {
+      color: #fff; text-decoration: none; padding: 10px 20px; display: block;
+    }
+    .sidebar ul li a.active, .sidebar ul li a:hover {
+      background: #34495e; border-radius: 5px;
+    }
+
+    /* Main content */
+    .main-content { margin-left: 220px; padding: 20px; }
+
+    h1 { margin: 0 0 18px; }
+
+    /* Info card */
+    .info-card {
+      background: #fff; padding: 16px; border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      margin-bottom: 18px;
+      max-width: 1100px;
+    }
+    .row { margin: 8px 0; }
+    .label { font-weight: 700; color:#555; }
+
+    /* Table */
+    table {
+      width: 100%; border-collapse: collapse; background: #fff;
+      border-radius: 10px; overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      max-width: 1100px;
+    }
+    th, td { padding: 12px 15px; border-bottom: 1px solid #ddd; text-align: left; }
+    th { background: #3498db; color: #fff; }
+    tr:last-child td { border-bottom: none; }
+
+    a.download {
+      color: #3498db;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a.download:hover { text-decoration: underline; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h2>HealthCare</h2>
+    <ul>
+      <li>
+        <a href="{% url 'patient:dashboard' %}"
+           class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'patient:appointments' %}"
+           class="{% if request.resolver_match.url_name == 'appointments' %}active{% endif %}">
+          My Appointments
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'patient:patient_history' %}"
+           class="{% if request.resolver_match.url_name == 'patient_history' %}active{% endif %}">
+          My Record
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <h1>My Record</h1>
+
+    <div class="info-card">
+      <div class="row"><span class="label">Name:</span> {{ patient.name }}</div>
+      <div class="row"><span class="label">Contact:</span> {{ patient.contact_number|default:"-" }}</div>
+      <div class="row"><span class="label">Gender:</span> {{ patient.gender|default:"-" }}</div>
+      <div class="row"><span class="label">Address:</span> {{ patient.address|default:"-" }}</div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Doctor</th>
+          <th>Diagnosis</th>
+          <th>Prescription</th>
+          <th>Report File</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for report in reports %}
+        <tr>
+          <td>{{ report.created_at|date:"Y-m-d" }}</td>
+          <td>Dr. {{ report.doctor.full_name }}</td>
+          <td>{{ report.diagnosis }}</td>
+          <td>{{ report.prescription|default:"-" }}</td>
+          <td>
+            {% if report.report_file %}
+              <a class="download" href="{% url 'patient:download_report' report.id %}">Download</a>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" style="text-align:center;">No medical reports available.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+
+</body>
+</html>

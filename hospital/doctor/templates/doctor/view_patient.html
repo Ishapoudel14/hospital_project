@@ -1,0 +1,72 @@
+{% extends 'doctor/base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="display:flex; align-items:center; margin-bottom:20px;">
+    <img src="{{ patient.photo.url|default:static('doctor/images/default-avatar.png') }}" 
+         alt="Patient Photo" style="width:120px; height:120px; border-radius:50%; margin-right:20px; border:2px solid #3498db;">
+    <div>
+        <h2>{{ patient.name }}</h2>
+        <p><strong>Age:</strong> {{ patient.age }}</p>
+        <p><strong>Gender:</strong> {{ patient.gender }}</p>
+        <p><strong>Contact:</strong> {{ patient.contact }}</p>
+        <p><strong>Address:</strong> {{ patient.address }}</p>
+    </div>
+</div>
+
+<hr>
+
+<h3>Medical History</h3>
+{% if patient.medical_history %}
+<ul style="padding-left:20px;">
+    {% for record in patient.medical_history %}
+    <li>{{ record }}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No medical history available.</p>
+{% endif %}
+
+<hr>
+
+<h3>Appointments</h3>
+{% if appointments %}
+<table border="1" cellpadding="10" cellspacing="0" style="width:100%; border-collapse:collapse;">
+    <thead style="background:#3498db; color:white;">
+        <tr>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for appointment in appointments %}
+        <tr>
+            <td>{{ appointment.date|date:"d M Y, H:i" }}</td>
+            <td>{{ appointment.get_status_display }}</td>
+            <td>{{ appointment.notes|default:"-" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No appointments found for this patient.</p>
+{% endif %}
+
+<hr>
+
+<h3>Request New Appointment</h3>
+<form method="post">
+    {% csrf_token %}
+    <label for="date">Date & Time:</label>
+    <input type="datetime-local" name="date" required>
+    <br><br>
+    <label for="notes">Notes (optional):</label>
+    <textarea name="notes" rows="3"></textarea>
+    <br><br>
+    <button type="submit" style="background:#3498db; color:white; padding:8px 15px; border:none; border-radius:5px;">Request Appointment</button>
+</form>
+
+<br>
+<a href="{% url 'doctor:patients' %}" class="btn" style="background:#555; color:white; padding:8px 15px; border-radius:5px;">Back to Patients</a>
+{% endblock %}

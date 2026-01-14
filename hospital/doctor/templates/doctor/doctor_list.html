@@ -1,0 +1,29 @@
+<h1>All Doctors</h1>
+<table border="1">
+    <tr>
+        <th>Name</th>
+        <th>Specialization</th>
+        <th>Phone</th>
+        <th>License</th>
+        <th>Verified</th>
+        <th>Actions</th>
+    </tr>
+    {% for doctor in doctors %}
+    <tr>
+        <td>{{ doctor.user.get_full_name }}</td>
+        <td>{{ doctor.specialization }}</td>
+        <td>{{ doctor.phone }}</td>
+        <td>
+            {% if doctor.license_certificate %}
+                <a href="{{ doctor.license_certificate.url }}">View</a>
+            {% else %}
+                N/A
+            {% endif %}
+        </td>
+        <td>{{ doctor.is_verified }}</td>
+        <td>
+            <a href="{% url 'doctor_edit' doctor.pk %}">Edit</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>

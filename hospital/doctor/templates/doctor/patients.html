@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patients</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; }
+    .sidebar { width: 220px; background: #2c3e50; color:#fff; position: fixed; height: 100vh; padding-top: 20px; }
+    .sidebar h2 { text-align:center; margin-bottom: 30px; }
+    .sidebar ul { list-style:none; padding-left:0; }
+    .sidebar ul li { margin: 15px 0; }
+    .sidebar ul li a { color:#fff; text-decoration:none; padding:10px 20px; display:block; }
+    .sidebar ul li a.active, .sidebar ul li a:hover { background:#34495e; border-radius:5px; }
+
+    .main-content { margin-left: 220px; padding: 20px; }
+    table { width:100%; border-collapse: collapse; background:#fff; border-radius: 8px; overflow:hidden; }
+    th, td { padding: 12px 15px; border-bottom: 1px solid #ddd; text-align:left; }
+    th { background:#3498db; color:#fff; }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <h2>HealthCare</h2>
+    <ul>
+      <li><a href="{% url 'doctor:dashboard' %}">Dashboard</a></li>
+      <li><a href="{% url 'doctor:appointments' %}">Appointments</a></li>
+      <li><a class="active" href="{% url 'doctor:patients' %}">Patients</a></li>
+      <li><a href="{% url 'doctor:profile' %}">Profile</a></li>
+    
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <h1>Patients</h1>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Contact</th>
+          <th>Address</th>
+          <th>Last Visit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in patients %}
+          <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.age }}</td>
+            <td>{{ p.contact_number|default:"-" }}</td>
+
+            <td>{{ p.address }}</td>
+            <td>{{ p.last_visit }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No patients found for this doctor.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </main>
+</body>
+</html>

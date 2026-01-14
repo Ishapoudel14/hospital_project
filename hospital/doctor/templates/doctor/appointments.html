@@ -1,0 +1,260 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appointments</title>
+
+<style>
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    background: #f4f6f8;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 220px;
+    background: #2c3e50;
+    color: #fff;
+    position: fixed;
+    height: 100vh;
+    padding-top: 20px;
+}
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+.sidebar ul {
+    list-style: none;
+    padding-left: 0;
+}
+.sidebar ul li {
+    margin: 15px 0;
+}
+.sidebar ul li a {
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 20px;
+    display: block;
+}
+.sidebar ul li a.active,
+.sidebar ul li a:hover {
+    background: #34495e;
+    border-radius: 5px;
+}
+
+/* Main content */
+.main-content {
+    margin-left: 220px;
+    padding: 20px;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+/* Filters */
+.filters {
+    margin-bottom: 15px;
+}
+.filters a {
+    padding: 8px 12px;
+    margin-right: 5px;
+    background: #3498db;
+    color: #fff;
+    border-radius: 5px;
+    text-decoration: none;
+}
+.filters a.active {
+    background: #2c3e50;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+table th, table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+table th {
+    background: #3498db;
+    color: #fff;
+}
+
+/* Buttons */
+button {
+    padding: 5px 10px;
+    margin-right: 5px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #fff;
+}
+button.done { background: #2ecc71; }
+button.cancel { background: #e74c3c; }
+form { display: inline; }
+</style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+    <h2>HealthCare</h2>
+    <ul>
+        <li><a href="{% url 'doctor:dashboard' %}">Dashboard</a></li>
+        <li><a href="{% url 'doctor:appointments' %}" class="active">Appointments</a></li>
+        <li><a href="{% url 'doctor:patients' %}">Patients</a></li>
+        <li><a href="{% url 'doctor:profile' %}">Profile</a></li>
+        
+    </ul>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+    <h1>Appointments Management</h1>
+
+    <!-- Filter Buttons -->
+    <div class="filters">
+        <a href="?filter=all" class="{% if filter_option == 'all' %}active{% endif %}">All</a>
+        <a href="?filter=today" class="{% if filter_option == 'today' %}active{% endif %}">Today</a>
+        <a href="?filter=week" class="{% if filter_option == 'week' %}active{% endif %}">This Week</a>
+        <a href="?filter=upcoming" class="{% if filter_option == 'upcoming' %}active{% endif %}">Upcoming</a>
+    </div>
+
+   <!-- Appointments Table -->
+<table>
+  <thead>
+    <tr>
+      <th>Patient</th>
+      <th>Date & Time</th>
+      <th>Status</th>
+      <th>Doctor Note / Suggested Date</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for appt in appointments %}
+    <tr>
+      <td>{{ appt.patient.name }}</td>
+      <td>{{ appt.appointment_date|date:"Y-m-d H:i" }}</td>
+      <td>{{ appt.status }}</td>
+
+      <!-- ✅ Note + Suggested Date column -->
+      <td>
+        {% if appt.status == "Cancelled" %}
+          <div style="margin-bottom:6px;"><b>Reason:</b> {{ appt.doctor_note|default:"-" }}</div>
+          <div><b>New Date:</b>
+            {% if appt.suggested_date %}
+              {{ appt.suggested_date|date:"Y-m-d H:i" }}
+            {% else %}
+              -
+            {% endif %}
+          </div>
+        {% else %}
+          -
+        {% endif %}
+      </td>
+
+      <!-- ✅ Actions column -->
+      <td style="min-width:260px;">
+        <!-- Approve -->
+        {% if appt.status == "Pending" %}
+        <form method="POST" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="appointment_id" value="{{ appt.id }}">
+          <input type="hidden" name="action" value="approve">
+          <button type="submit" class="done" style="background:#f39c12;">Approve</button>
+        </form>
+        {% endif %}
+
+
+
+        
+
+{% if appt.status == "Approved" and not appt.medical_report %}
+
+  {% url 'reports:write_report' appointment_id=appt.id as report_url %}
+  {% if report_url %}
+    <a href="{{ report_url }}" class="btn">Write Report</a>
+  {% else %}
+    <span style="color:#e74c3c; font-weight:600;">
+      Reports URL not configured
+    </span>
+  {% endif %}
+
+{% endif %}
+
+
+
+
+
+
+
+
+        <!-- Completed -->
+        {% if appt.status != "Completed" %}
+        <form method="POST" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="appointment_id" value="{{ appt.id }}">
+          <input type="hidden" name="action" value="complete">
+          <button type="submit" class="done">Completed</button>
+        </form>
+        {% endif %}
+        
+
+        <!-- Cancel (ONLY place doctor writes reason + new date) -->
+        {% if appt.status != "Cancelled" %}
+        <details style="display:inline-block; margin-top:8px;">
+          <summary style="cursor:pointer; color:#e74c3c; font-weight:600;">Cancel</summary>
+
+          <form method="POST" style="margin-top:8px;">
+            {% csrf_token %}
+            <input type="hidden" name="appointment_id" value="{{ appt.id }}">
+            <input type="hidden" name="action" value="cancel">
+
+            <div style="margin-bottom:8px;">
+              <input
+                type="text"
+                name="doctor_note"
+                placeholder="Reason for cancelling..."
+                style="width:240px; padding:6px; border:1px solid #ddd; border-radius:6px;"
+                required
+              >
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <input
+                type="datetime-local"
+                name="suggested_date"
+                style="width:240px; padding:6px; border:1px solid #ddd; border-radius:6px;"
+              >
+            </div>
+
+            <button type="submit" class="cancel">Confirm Cancel</button>
+          </form>
+        </details>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="5" style="text-align:center;">No appointments found</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+
+</main>
+
+</body>
+</html>

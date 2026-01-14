@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Patient Medical Reports</title>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            padding: 20px;
+            background: #f4f6f8;
+        }
+        .profile-container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .profile-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .table th, .table td {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        .table th {
+            background-color: #3498db;
+            color: white;
+        }
+        .table td a {
+            text-decoration: none;
+            color: #3498db;
+        }
+    </style>
+</head>
+<body>
+
+      <!-- Sidebar -->
+  <aside class="sidebar">
+<div class="profile-container">
+    <h2>Your Medical Reports</h2>
+
+    {% if reports %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Diagnosis</th>
+                    <th>Prescription</th>
+                    <th>Report File</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                    <tr>
+                        <td>{{ report.created_at|date:"Y-m-d" }}</td>
+                        <td>Dr. {{ report.doctor.full_name }}</td>
+                        <td>{{ report.diagnosis }}</td>
+                        <td>{{ report.prescription|default:"-" }}</td>
+                        <td>
+                            {% if report.report_file %}
+                                <a href="{{ report.report_file.url }}" target="_blank">Download</a>
+                            {% else %}
+                                No file available
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No medical reports available.</p>
+    {% endif %}
+</div>
+
+</body>
+</html>
